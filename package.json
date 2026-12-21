@@ -35,9 +35,9 @@
     "typescript": "^5.8.3"
   },
   "scripts": {
-    "dev": "refine dev",
-    "build": "tsc && refine build",
-    "start": "refine start",
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "start": "vite preview",
     "refine": "refine"
   },
   "browserslist": {
