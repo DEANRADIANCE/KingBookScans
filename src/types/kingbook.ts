@@ -1,7 +1,7 @@
 export type SectionType = "hiburan" | "edukasi";
 export type WorkType = "comic" | "book";
 export type WorkStatus = "ongoing" | "completed" | "hiatus";
-export type UserRole = "super_admin" | "author" | "pembaca";
+export type UserRole = "pembaca";
 export type ReactionType = "love" | "fire" | "mindblown" | "smart";
 
 export interface AuthUser {

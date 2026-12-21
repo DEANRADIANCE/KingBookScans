@@ -13,8 +13,6 @@ import { WorkDetailPage } from "./pages/WorkDetailPage";
 import { ReaderPage } from "./pages/ReaderPage";
 import { LibraryPage } from "./pages/LibraryPage";
 import { LoginPage } from "./pages/LoginPage";
-import { StudioPage } from "./pages/StudioPage";
-import { AdminPage } from "./pages/AdminPage";
 
 function App() {
   return (
@@ -48,8 +46,6 @@ function App() {
                 <Route path="/categories" element={<CategoriesPage />} />
                 <Route path="/library" element={<LibraryPage />} />
                 <Route path="/login" element={<LoginPage />} />
-                <Route path="/studio" element={<StudioPage />} />
-                <Route path="/admin" element={<AdminPage />} />
                 <Route path="/read/:slug" element={<WorkDetailPage />} />
                 <Route
                   path="/read/:slug/chapter/:chapterNumber"

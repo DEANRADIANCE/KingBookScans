@@ -14,7 +14,7 @@ interface AuthContextValue {
     name: string;
     email: string;
     password: string;
-    role: "author" | "pembaca";
+    role: "pembaca";
   }) => Promise<AuthUser>;
   logout: () => void;
 }
@@ -55,9 +55,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     name: string;
     email: string;
     password: string;
-    role: "author" | "pembaca";
+    role: "pembaca";
   }) => {
-    const res = await kingbookApi.register(payload);
+    const res = await kingbookApi.register({ ...payload, role: "pembaca" });
     localStorage.setItem(AUTH_TOKEN_KEY, res.token);
     setUser(res.user);
     return res.user;
@@ -68,10 +68,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     setUser(null);
   };
 
-  const isSuperAdmin = user?.role === "super_admin";
-  const isAuthor = user?.role === "author";
-  const canUpload = isSuperAdmin || isAuthor;
-  const canHighlight = isSuperAdmin || isAuthor;
+  const isSuperAdmin = false;
+  const isAuthor = false;
+  const canUpload = false;
+  const canHighlight = false;
 
   return (
     <AuthContext.Provider

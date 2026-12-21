@@ -247,13 +247,6 @@ export const WorkInteractionsPanel: React.FC<Props> = ({ slug }) => {
       {/* Comments List */}
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {data.comments.map((comment) => {
-          const roleColor =
-            comment.user.role === "super_admin"
-              ? "red"
-              : comment.user.role === "author"
-              ? "purple"
-              : "cyan";
-
           return (
             <div
               key={comment.id}
@@ -282,8 +275,8 @@ export const WorkInteractionsPanel: React.FC<Props> = ({ slug }) => {
                   <strong style={{ color: "#fff", fontSize: 14 }}>
                     {comment.user.name}
                   </strong>
-                  <Tag color={roleColor} style={{ margin: 0, fontSize: 10 }}>
-                    {comment.user.role.replace("_", " ").toUpperCase()}
+                  <Tag color="cyan" style={{ margin: 0, fontSize: 10 }}>
+                    PEMBACA
                   </Tag>
                   {comment.is_highlighted && (
                     <Tag color="gold" style={{ margin: 0, fontWeight: 700 }}>

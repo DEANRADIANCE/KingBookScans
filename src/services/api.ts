@@ -111,7 +111,7 @@ export const kingbookApi = {
     name: string;
     email: string;
     password: string;
-    role: "author" | "pembaca";
+    role: "pembaca";
   }) =>
     apiFetch<{ token: string; user: AuthUser }>(`/auth/register`, {
       method: "POST",
@@ -158,73 +158,6 @@ export const kingbookApi = {
     apiFetch<{ message: string }>(`/comments/${commentId}`, {
       method: "DELETE",
     }),
-
-  // Author & Super Admin Studio
-  getStudioWorks: () => apiFetch<{ data: Work[] }>(`/studio/works`),
-
-  createWork: (payload: {
-    title: string;
-    type: "comic" | "book";
-    section: SectionType;
-    synopsis: string;
-    status: "ongoing" | "completed" | "hiatus";
-    author?: string;
-    artist?: string;
-    genres: string[];
-    coverFile?: File | null;
-  }) => {
-    const fd = new FormData();
-    fd.append("title", payload.title);
-    fd.append("type", payload.type);
-    fd.append("section", payload.section);
-    fd.append("synopsis", payload.synopsis);
-    fd.append("status", payload.status);
-    if (payload.author) fd.append("author", payload.author);
-    if (payload.artist) fd.append("artist", payload.artist);
-    payload.genres.forEach((g) => fd.append("genres[]", g));
-    if (payload.coverFile) fd.append("cover", payload.coverFile);
-
-    return apiFetch<{ message: string; work: Work }>(`/studio/works`, {
-      method: "POST",
-      body: fd,
-    });
-  },
-
-  createChapter: (
-    slug: string,
-    payload: {
-      chapter_number: number;
-      title: string;
-      content?: string;
-      pdfFile?: File | null;
-    }
-  ) => {
-    const fd = new FormData();
-    fd.append("chapter_number", String(payload.chapter_number));
-    fd.append("title", payload.title);
-    if (payload.content) fd.append("content", payload.content);
-    if (payload.pdfFile) fd.append("pdf", payload.pdfFile);
-
-    return apiFetch<{ message: string }>(
-      `/studio/works/${encodeURIComponent(slug)}/chapters`,
-      { method: "POST", body: fd }
-    );
-  },
-
-  deleteWork: (slug: string) =>
-    apiFetch<{ message: string }>(`/studio/works/${encodeURIComponent(slug)}`, {
-      method: "DELETE",
-    }),
-
-  // Super Admin
-  getAdminUsers: () =>
-    apiFetch<{ data: Array<AuthUser & { created_at: string }> }>(`/admin/users`),
-
-  updateUserRole: (userId: number, role: UserRole) =>
-    apiFetch<{ message: string; user: AuthUser }>(
-      `/admin/users/${userId}/role`,
-      { method: "PATCH", body: JSON.stringify({ role }) }
-    ),
 };
 
 export function formatRelativeTime(isoDate: string | null): string {

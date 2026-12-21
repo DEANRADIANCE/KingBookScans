@@ -3,8 +3,6 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { Button, Dropdown, Input, Tag } from "antd";
 import {
   CompassOutlined,
-  CrownOutlined,
-  EditOutlined,
   HomeOutlined,
   LoginOutlined,
   LogoutOutlined,
@@ -18,7 +16,7 @@ import { useAuth } from "../contexts/AuthContext";
 export const Navbar: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, canUpload, isSuperAdmin, logout } = useAuth();
+  const { user, logout } = useAuth();
   const [search, setSearch] = useState("");
 
   const handleSearch = (value: string) => {
@@ -32,13 +30,6 @@ export const Navbar: React.FC = () => {
 
   const isActive = (path: string) =>
     path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
-
-  const roleBadgeColor =
-    user?.role === "super_admin"
-      ? "red"
-      : user?.role === "author"
-      ? "purple"
-      : "cyan";
 
   return (
     <header className="kb-navbar">
@@ -76,24 +67,6 @@ export const Navbar: React.FC = () => {
             <StarOutlined />
             <span>Pustaka</span>
           </Link>
-          {canUpload && (
-            <Link
-              to="/studio"
-              className={`kb-nav-link ${isActive("/studio") ? "active" : ""}`}
-            >
-              <EditOutlined />
-              <span>Studio</span>
-            </Link>
-          )}
-          {isSuperAdmin && (
-            <Link
-              to="/admin"
-              className={`kb-nav-link ${isActive("/admin") ? "active" : ""}`}
-            >
-              <CrownOutlined />
-              <span>Admin</span>
-            </Link>
-          )}
         </nav>
 
         <div className="kb-search-wrap">
@@ -118,33 +91,13 @@ export const Navbar: React.FC = () => {
                     label: (
                       <div>
                         <div style={{ fontWeight: 700 }}>{user.name}</div>
-                        <Tag color={roleBadgeColor} style={{ marginTop: 4 }}>
-                          {user.role.replace("_", " ").toUpperCase()}
+                        <Tag color="cyan" style={{ marginTop: 4 }}>
+                          PEMBACA
                         </Tag>
                       </div>
                     ),
                     disabled: true,
                   },
-                  ...(canUpload
-                    ? [
-                        {
-                          key: "studio",
-                          icon: <EditOutlined />,
-                          label: "Studio Upload Karya",
-                          onClick: () => navigate("/studio"),
-                        },
-                      ]
-                    : []),
-                  ...(isSuperAdmin
-                    ? [
-                        {
-                          key: "admin",
-                          icon: <CrownOutlined />,
-                          label: "Panel Super Admin",
-                          onClick: () => navigate("/admin"),
-                        },
-                      ]
-                    : []),
                   {
                     type: "divider" as const,
                   },

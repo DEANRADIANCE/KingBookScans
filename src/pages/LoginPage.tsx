@@ -1,9 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router";
-import { Button, Card, Divider, Form, Input, Select, Tabs, Tag, message } from "antd";
+import { Button, Card, Divider, Form, Input, Tabs, Tag, message } from "antd";
 import {
-  CrownOutlined,
-  EditOutlined,
   LockOutlined,
   MailOutlined,
   ReadOutlined,
@@ -33,11 +31,10 @@ export const LoginPage: React.FC = () => {
     name: string;
     email: string;
     password: string;
-    role: "author" | "pembaca";
   }) => {
     setSubmitting(true);
     try {
-      const user = await register(values);
+      const user = await register({ ...values, role: "pembaca" });
       message.success(`Akun ${user.name} berhasil dibuat!`);
       navigate("/");
     } catch (err) {
@@ -75,7 +72,7 @@ export const LoginPage: React.FC = () => {
             Masuk ke <span style={{ color: "var(--kb-accent)" }}>KingBook Scans</span>
           </h1>
           <p style={{ color: "var(--kb-text-muted)", fontSize: 13, marginTop: 6 }}>
-            Akses fitur komentar, upvote, reaction, upload cerita, dan panel admin.
+            Akses fitur baca, pustaka, komentar, upvote, dan reaction.
           </p>
         </div>
 
@@ -136,7 +133,6 @@ export const LoginPage: React.FC = () => {
               children: (
                 <Form
                   layout="vertical"
-                  initialValues={{ role: "pembaca" }}
                   onFinish={handleRegister}
                 >
                   <Form.Item
@@ -178,21 +174,6 @@ export const LoginPage: React.FC = () => {
                       size="large"
                     />
                   </Form.Item>
-                  <Form.Item label="Daftar Sebagai" name="role">
-                    <Select
-                      size="large"
-                      options={[
-                        {
-                          label: "Pembaca (Baca, Koleksi, Komen, Upvote, Reaction)",
-                          value: "pembaca",
-                        },
-                        {
-                          label: "Author (Upload Cerita, Highlight Pembaca + Fitur Pembaca)",
-                          value: "author",
-                        },
-                      ]}
-                    />
-                  </Form.Item>
                   <Button
                     type="primary"
                     htmlType="submit"
@@ -220,36 +201,6 @@ export const LoginPage: React.FC = () => {
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <Button
             block
-            icon={<CrownOutlined />}
-            loading={submitting}
-            onClick={() => quickLogin("admin@kingbook.id")}
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              height: 40,
-            }}
-          >
-            <span>Super Admin (Semua Hak Akses)</span>
-            <Tag color="red" style={{ margin: 0 }}>SUPER ADMIN</Tag>
-          </Button>
-          <Button
-            block
-            icon={<EditOutlined />}
-            loading={submitting}
-            onClick={() => quickLogin("author@kingbook.id")}
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              height: 40,
-            }}
-          >
-            <span>Raka Author (Upload & Highlight)</span>
-            <Tag color="purple" style={{ margin: 0 }}>AUTHOR</Tag>
-          </Button>
-          <Button
-            block
             icon={<ReadOutlined />}
             loading={submitting}
             onClick={() => quickLogin("pembaca@kingbook.id")}
@@ -260,7 +211,7 @@ export const LoginPage: React.FC = () => {
               height: 40,
             }}
           >
-            <span>Siti Pembaca (Baca & Interaksi)</span>
+            <span>Unknown Reader (Baca & Interaksi)</span>
             <Tag color="cyan" style={{ margin: 0 }}>PEMBACA</Tag>
           </Button>
         </div>
