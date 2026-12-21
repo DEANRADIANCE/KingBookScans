@@ -25,6 +25,7 @@ body {
   color: var(--kb-text);
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   margin: 0;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -377,6 +378,42 @@ a {
   font-style: italic;
 }
 
+/* Detail & Reader Responsive Helpers */
+.kb-detail-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, 230px) 1fr;
+  gap: 28px;
+  background: var(--kb-surface);
+  border: 1px solid var(--kb-border);
+  border-radius: 18px;
+  padding: 24px;
+  margin-bottom: 28px;
+}
+
+.kb-detail-cover {
+  aspect-ratio: 5 / 7;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--kb-border);
+  width: 100%;
+}
+
+.kb-reader-toolbar {
+  position: sticky;
+  top: 68px;
+  z-index: 90;
+  background: rgba(15, 17, 25, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--kb-border);
+  padding: 10px 0;
+}
+
+.kb-comment-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
 @media (max-width: 1024px) {
   .kb-home-layout {
     grid-template-columns: 1fr;
@@ -387,25 +424,78 @@ a {
 }
 
 @media (max-width: 768px) {
+  .kb-container {
+    padding: 0 14px;
+  }
   .kb-navbar-inner {
     flex-wrap: wrap;
     height: auto;
-    padding: 12px 0;
+    padding: 10px 0;
+    gap: 10px;
+  }
+  .kb-nav-links {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .kb-nav-links::-webkit-scrollbar {
+    display: none;
+  }
+  .kb-nav-link {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 7px 12px;
+    font-size: 13px;
   }
   .kb-search-wrap {
-    order: 3;
+    order: 2;
     max-width: 100%;
     flex-basis: 100%;
   }
   .kb-hero {
     grid-template-columns: 1fr;
-    padding: 22px;
+    padding: 20px;
+    min-height: auto;
   }
   .kb-hero-cover {
     display: none;
   }
+  .kb-detail-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 18px;
+  }
+  .kb-detail-cover {
+    max-width: 200px;
+    margin: 0 auto;
+  }
+  .kb-reader-toolbar {
+    position: relative;
+    top: 0;
+  }
   .kb-works-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+  }
+}
+
+@media (max-width: 520px) {
+  .kb-section-tabs {
+    width: 100%;
+  }
+  .kb-section-tab {
+    flex: 1;
+    justify-content: center;
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  .kb-comment-form {
+    flex-direction: column;
+  }
+  .kb-works-grid {
+    gap: 10px;
   }
 }

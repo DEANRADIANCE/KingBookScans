@@ -101,17 +101,7 @@ export const ReaderPage: React.FC = () => {
   return (
     <div className={work.section === "edukasi" ? "theme-edukasi" : ""}>
       {/* Sticky Reader Toolbar */}
-      <div
-        style={{
-          position: "sticky",
-          top: 68,
-          zIndex: 90,
-          background: "rgba(15, 17, 25, 0.94)",
-          backdropFilter: "blur(10px)",
-          borderBottom: "1px solid var(--kb-border)",
-          padding: "10px 0",
-        }}
-      >
+      <div className="kb-reader-toolbar">
         <div
           className="kb-container"
           style={{

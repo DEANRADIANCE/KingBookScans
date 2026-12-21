@@ -98,26 +98,8 @@ export const WorkDetailPage: React.FC = () => {
       style={{ paddingTop: 28 }}
     >
       {/* Header Metadata Card */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(180px, 230px) 1fr",
-          gap: 28,
-          background: "var(--kb-surface)",
-          border: "1px solid var(--kb-border)",
-          borderRadius: 18,
-          padding: 24,
-          marginBottom: 28,
-        }}
-      >
-        <div
-          style={{
-            aspectRatio: "5 / 7",
-            borderRadius: 12,
-            overflow: "hidden",
-            border: "1px solid var(--kb-border)",
-          }}
-        >
+      <div className="kb-detail-hero-grid">
+        <div className="kb-detail-cover">
           <img
             src={resolveAssetUrl(work.cover_url)}
             alt={work.title}

@@ -196,7 +196,7 @@ export const WorkInteractionsPanel: React.FC<Props> = ({ slug }) => {
       </h3>
 
       {user ? (
-        <div style={{ display: "flex", gap: 10, marginBottom: 22 }}>
+        <div className="kb-comment-form">
           <Input.TextArea
             rows={2}
             value={commentText}
