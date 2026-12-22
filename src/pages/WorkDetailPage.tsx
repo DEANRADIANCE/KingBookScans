@@ -3,10 +3,13 @@ import { Link, useParams } from "react-router";
 import { Button, Input, Skeleton, Tag, message } from "antd";
 import {
   BookOutlined,
+  CheckOutlined,
   EyeOutlined,
   HeartFilled,
   HeartOutlined,
   SearchOutlined,
+  SortAscendingOutlined,
+  SortDescendingOutlined,
   StarFilled,
 } from "@ant-design/icons";
 import {
@@ -15,6 +18,7 @@ import {
   kingbookApi,
   resolveAssetUrl,
 } from "../services/api";
+import { getReadChapters } from "../services/localReading";
 import type { WorkDetailResponse } from "../types/kingbook";
 import { WorkInteractionsPanel } from "../components/WorkInteractionsPanel";
 
@@ -23,6 +27,7 @@ export const WorkDetailPage: React.FC = () => {
   const [detail, setDetail] = useState<WorkDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [chapterFilter, setChapterFilter] = useState("");
+  const [sortDesc, setSortDesc] = useState(true);
   const [bookmarkLoading, setBookmarkLoading] = useState(false);
 
   useEffect(() => {
@@ -83,12 +88,17 @@ export const WorkDetailPage: React.FC = () => {
 
   const { work, is_bookmarked, last_read_chapter } = detail;
   const chapters = work.chapters ?? [];
+  const readChapterNumbers = new Set(getReadChapters(work.slug));
   const firstChapter = chapters[chapters.length - 1];
-  const filteredChapters = chapters.filter(
-    (c) =>
-      String(c.chapter_number).includes(chapterFilter.trim()) ||
-      c.title.toLowerCase().includes(chapterFilter.trim().toLowerCase())
-  );
+  const filteredChapters = chapters
+    .filter(
+      (c) =>
+        String(c.chapter_number).includes(chapterFilter.trim()) ||
+        c.title.toLowerCase().includes(chapterFilter.trim().toLowerCase())
+    )
+    .sort((a, b) =>
+      sortDesc ? b.chapter_number - a.chapter_number : a.chapter_number - b.chapter_number
+    );
 
   return (
     <div
@@ -275,37 +285,66 @@ export const WorkDetailPage: React.FC = () => {
             Daftar {work.type === "comic" ? "Chapter" : "Bab"} ({chapters.length})
           </h2>
 
-          <Input
-            placeholder="Cari nomor atau judul..."
-            prefix={<SearchOutlined />}
-            allowClear
-            value={chapterFilter}
-            onChange={(e) => setChapterFilter(e.target.value)}
-            style={{ maxWidth: 260 }}
-          />
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <Button
+              icon={sortDesc ? <SortDescendingOutlined /> : <SortAscendingOutlined />}
+              onClick={() => setSortDesc((prev) => !prev)}
+            >
+              {sortDesc ? "Terbaru" : "Terlama"}
+            </Button>
+            <Input
+              placeholder="Cari nomor atau judul..."
+              prefix={<SearchOutlined />}
+              allowClear
+              value={chapterFilter}
+              onChange={(e) => setChapterFilter(e.target.value)}
+              style={{ maxWidth: 260 }}
+            />
+          </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {filteredChapters.map((ch) => (
-            <Link
-              key={ch.id}
-              to={`/read/${work.slug}/chapter/${ch.chapter_number}`}
-              className="kb-chapter-pill"
-              style={{ padding: "12px 16px", fontSize: 14 }}
-            >
-              <div>
-                <strong style={{ color: "#fff" }}>
-                  {work.type === "comic" ? `Chapter ${ch.chapter_number}` : `Bab ${ch.chapter_number}`}
-                </strong>
-                <span style={{ color: "var(--kb-text-muted)", marginLeft: 10 }}>
-                  {ch.title}
+          {filteredChapters.map((ch) => {
+            const isRead = readChapterNumbers.has(ch.chapter_number);
+            return (
+              <Link
+                key={ch.id}
+                to={`/read/${work.slug}/chapter/${ch.chapter_number}`}
+                className="kb-chapter-pill"
+                style={{
+                  padding: "12px 16px",
+                  fontSize: 14,
+                  opacity: isRead ? 0.72 : 1,
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <strong style={{ color: "#fff" }}>
+                    {work.type === "comic"
+                      ? `Chapter ${ch.chapter_number}`
+                      : `Bab ${ch.chapter_number}`}
+                  </strong>
+                  <span style={{ color: "var(--kb-text-muted)" }}>{ch.title}</span>
+                  {isRead && (
+                    <Tag
+                      icon={<CheckOutlined />}
+                      style={{
+                        margin: 0,
+                        fontSize: 11,
+                        background: "rgba(255,255,255,0.06)",
+                        borderColor: "var(--kb-border)",
+                        color: "var(--kb-text-muted)",
+                      }}
+                    >
+                      Dibaca
+                    </Tag>
+                  )}
+                </div>
+                <span style={{ fontSize: 12, color: "#64748b" }}>
+                  {formatRelativeTime(ch.published_at)}
                 </span>
-              </div>
-              <span style={{ fontSize: 12, color: "#64748b" }}>
-                {formatRelativeTime(ch.published_at)}
-              </span>
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
         </div>
       </section>
 

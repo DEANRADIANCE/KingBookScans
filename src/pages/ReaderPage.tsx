@@ -8,11 +8,16 @@ import {
   LeftOutlined,
   RightOutlined,
   SwapOutlined,
+  VerticalAlignTopOutlined,
 } from "@ant-design/icons";
 import { kingbookApi, resolveAssetUrl } from "../services/api";
+import {
+  getReaderPreferences,
+  recordLocalReading,
+  saveReaderPreferences,
+  type BookTheme,
+} from "../services/localReading";
 import type { ReaderResponse } from "../types/kingbook";
-
-type BookTheme = "dark" | "sepia" | "paper";
 
 export const ReaderPage: React.FC = () => {
   const { slug, chapterNumber } = useParams<{
@@ -24,14 +29,38 @@ export const ReaderPage: React.FC = () => {
   const [data, setData] = useState<ReaderResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const initialPrefs = getReaderPreferences();
+
   // Comic settings
-  const [comicMode, setComicMode] = useState<"scroll" | "page">("scroll");
+  const [comicMode, setComicMode] = useState<"scroll" | "page">(initialPrefs.comicMode);
   const [currentPage, setCurrentPage] = useState(0);
-  const [comicWidth, setComicWidth] = useState<number>(820);
+  const [comicWidth, setComicWidth] = useState<number>(initialPrefs.comicWidth);
 
   // Book settings
-  const [fontSize, setFontSize] = useState<number>(18);
-  const [bookTheme, setBookTheme] = useState<BookTheme>("dark");
+  const [fontSize, setFontSize] = useState<number>(initialPrefs.fontSize);
+  const [bookTheme, setBookTheme] = useState<BookTheme>(initialPrefs.bookTheme);
+
+  // Reader HUD: scroll progress & floating back-to-top
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  useEffect(() => {
+    saveReaderPreferences({ comicMode, comicWidth, fontSize, bookTheme });
+  }, [comicMode, comicWidth, fontSize, bookTheme]);
+
+  useEffect(() => {
+    const updateScroll = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight =
+        document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+      setScrollProgress(pct);
+      setShowScrollTop(scrollTop > 400);
+    };
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    return () => window.removeEventListener("scroll", updateScroll);
+  }, [data, comicMode, currentPage]);
 
   useEffect(() => {
     if (!slug || !chapterNumber) return;
@@ -43,7 +72,18 @@ export const ReaderPage: React.FC = () => {
     kingbookApi
       .getChapter(slug, chapterNumber)
       .then((res) => {
-        if (active) setData(res);
+        if (active) {
+          setData(res);
+          recordLocalReading({
+            slug: res.work.slug,
+            title: res.work.title,
+            cover_url: res.work.cover_url,
+            type: res.work.type,
+            section: res.work.section,
+            chapter_number: res.chapter.chapter_number,
+            chapter_title: res.chapter.title,
+          });
+        }
       })
       .catch(() => {
         if (active) message.error("Gagal memuat chapter.");
@@ -98,8 +138,35 @@ export const ReaderPage: React.FC = () => {
     paper: { bg: "#ffffff", color: "#1e293b", border: "#e2e8f0" },
   };
 
+  const effectiveProgress =
+    work.type === "comic" && comicMode === "page" && pages.length > 0
+      ? Math.round(((currentPage + 1) / pages.length) * 100)
+      : scrollProgress;
+
   return (
     <div className={work.section === "edukasi" ? "theme-edukasi" : ""}>
+      {/* Reading Progress Bar */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: 3,
+          zIndex: 60,
+          background: "rgba(255,255,255,0.08)",
+        }}
+      >
+        <div
+          style={{
+            height: "100%",
+            width: `${effectiveProgress}%`,
+            background: "var(--kb-accent)",
+            transition: "width 120ms ease-out",
+          }}
+        />
+      </div>
       {/* Sticky Reader Toolbar */}
       <div className="kb-reader-toolbar">
         <div
@@ -390,6 +457,27 @@ export const ReaderPage: React.FC = () => {
           </Button>
         </div>
       </div>
+
+      {showScrollTop && (
+        <Tooltip title="Kembali ke Atas">
+          <Button
+            type="primary"
+            shape="circle"
+            size="large"
+            icon={<VerticalAlignTopOutlined />}
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            style={{
+              position: "fixed",
+              right: 24,
+              bottom: 24,
+              zIndex: 55,
+              background: "var(--kb-accent)",
+              borderColor: "var(--kb-accent)",
+              boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
+            }}
+          />
+        </Tooltip>
+      )}
     </div>
   );
 };

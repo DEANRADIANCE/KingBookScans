@@ -3,8 +3,10 @@ import { Link, useSearchParams } from "react-router";
 import { Button, Skeleton, Tag, message } from "antd";
 import {
   BookOutlined,
+  DeleteOutlined,
   EyeOutlined,
   FireOutlined,
+  HistoryOutlined,
   LeftOutlined,
   ReadOutlined,
   RightOutlined,
@@ -12,6 +14,11 @@ import {
   StarFilled,
 } from "@ant-design/icons";
 import { formatViews, kingbookApi, resolveAssetUrl } from "../services/api";
+import {
+  clearLocalReadingHistory,
+  getLocalReadingHistory,
+  type LocalReadingEntry,
+} from "../services/localReading";
 import type { HomeResponse, SectionType } from "../types/kingbook";
 import { WorkCard } from "../components/WorkCard";
 import { EdukasiPerceptionModal } from "../components/EdukasiPerceptionModal";
@@ -25,6 +32,13 @@ export const HomePage: React.FC = () => {
   const [data, setData] = useState<HomeResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [heroIndex, setHeroIndex] = useState(0);
+  const [continueList, setContinueList] = useState<LocalReadingEntry[]>(() =>
+    getLocalReadingHistory(initialSection)
+  );
+
+  useEffect(() => {
+    setContinueList(getLocalReadingHistory(section));
+  }, [section]);
 
   useEffect(() => {
     const paramSection = searchParams.get("section");
@@ -287,6 +301,118 @@ export const HomePage: React.FC = () => {
         {/* Main Content + Popular Sidebar */}
         <div className="kb-home-layout">
           <div>
+            {/* Continue Reading (Local History) */}
+            {continueList.length > 0 && (
+              <section style={{ marginBottom: 28 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: 12,
+                  }}
+                >
+                  <h2
+                    style={{
+                      margin: 0,
+                      fontSize: 18,
+                      fontWeight: 800,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                    }}
+                  >
+                    <HistoryOutlined style={{ color: "var(--kb-accent)" }} />
+                    <span>Lanjutkan Membaca</span>
+                  </h2>
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<DeleteOutlined />}
+                    onClick={() => {
+                      clearLocalReadingHistory();
+                      setContinueList([]);
+                    }}
+                    style={{ color: "var(--kb-text-muted)", fontSize: 12 }}
+                  >
+                    Hapus Riwayat
+                  </Button>
+                </div>
+
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+                    gap: 12,
+                  }}
+                >
+                  {continueList.slice(0, 4).map((item) => (
+                    <Link
+                      key={item.slug}
+                      to={`/read/${item.slug}/chapter/${item.chapter_number}`}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 12,
+                        padding: 10,
+                        borderRadius: 10,
+                        background: "var(--kb-surface)",
+                        border: "1px solid var(--kb-border)",
+                        textDecoration: "none",
+                      }}
+                    >
+                      <img
+                        src={resolveAssetUrl(item.cover_url)}
+                        alt={item.title}
+                        style={{
+                          width: 48,
+                          height: 66,
+                          objectFit: "cover",
+                          borderRadius: 6,
+                          flexShrink: 0,
+                        }}
+                      />
+                      <div style={{ minWidth: 0 }}>
+                        <div
+                          style={{
+                            color: "#fff",
+                            fontWeight: 700,
+                            fontSize: 13,
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                        >
+                          {item.title}
+                        </div>
+                        <div
+                          style={{
+                            color: "var(--kb-accent)",
+                            fontWeight: 700,
+                            fontSize: 12,
+                            marginTop: 4,
+                          }}
+                        >
+                          {item.type === "comic" ? "Ch." : "Bab"} {item.chapter_number}
+                        </div>
+                        <div
+                          style={{
+                            color: "var(--kb-text-muted)",
+                            fontSize: 11,
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                        >
+                          {item.chapter_title}
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+
             {/* Latest Updates */}
             <div
               style={{
