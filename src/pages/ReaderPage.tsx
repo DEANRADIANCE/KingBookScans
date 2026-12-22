@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Button, Select, Skeleton, Tooltip, message } from "antd";
 import {
@@ -8,6 +8,7 @@ import {
   LeftOutlined,
   RightOutlined,
   SwapOutlined,
+  VerticalAlignBottomOutlined,
   VerticalAlignTopOutlined,
 } from "@ant-design/icons";
 import { kingbookApi, resolveAssetUrl } from "../services/api";
@@ -40,9 +41,11 @@ export const ReaderPage: React.FC = () => {
   const [fontSize, setFontSize] = useState<number>(initialPrefs.fontSize);
   const [bookTheme, setBookTheme] = useState<BookTheme>(initialPrefs.bookTheme);
 
-  // Reader HUD: scroll progress & floating back-to-top
+  // Reader HUD: scroll progress & swipe-down bottom taskbar
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [showScrollTop, setShowScrollTop] = useState(false);
+  const [showTaskbar, setShowTaskbar] = useState(false);
+  const touchStartYRef = useRef<number | null>(null);
+  const lastScrollYRef = useRef<number>(0);
 
   useEffect(() => {
     saveReaderPreferences({ comicMode, comicWidth, fontSize, bookTheme });
@@ -55,11 +58,51 @@ export const ReaderPage: React.FC = () => {
         document.documentElement.scrollHeight - document.documentElement.clientHeight;
       const pct = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
       setScrollProgress(pct);
-      setShowScrollTop(scrollTop > 400);
+
+      const delta = scrollTop - lastScrollYRef.current;
+      if (delta > 28) {
+        setShowTaskbar(false);
+      } else if (delta < -28) {
+        setShowTaskbar(true);
+      }
+      lastScrollYRef.current = scrollTop;
     };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        touchStartYRef.current = e.touches[0].clientY;
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (touchStartYRef.current === null || e.touches.length === 0) return;
+      const dy = e.touches[0].clientY - touchStartYRef.current;
+      if (dy > 28) {
+        // Menarik jari ke bawah -> tampilkan taskbar
+        setShowTaskbar(true);
+        touchStartYRef.current = e.touches[0].clientY;
+      } else if (dy < -28) {
+        // Menggeser jari ke atas (lanjut baca) -> sembunyikan taskbar
+        setShowTaskbar(false);
+        touchStartYRef.current = e.touches[0].clientY;
+      }
+    };
+
+    const onTouchEnd = () => {
+      touchStartYRef.current = null;
+    };
+
     updateScroll();
     window.addEventListener("scroll", updateScroll, { passive: true });
-    return () => window.removeEventListener("scroll", updateScroll);
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateScroll);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
+    };
   }, [data, comicMode, currentPage]);
 
   useEffect(() => {
@@ -67,6 +110,7 @@ export const ReaderPage: React.FC = () => {
     let active = true;
     setLoading(true);
     setCurrentPage(0);
+    setShowTaskbar(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
 
     kingbookApi
@@ -458,26 +502,85 @@ export const ReaderPage: React.FC = () => {
         </div>
       </div>
 
-      {showScrollTop && (
-        <Tooltip title="Kembali ke Atas">
-          <Button
-            type="primary"
-            shape="circle"
-            size="large"
-            icon={<VerticalAlignTopOutlined />}
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            style={{
-              position: "fixed",
-              right: 24,
-              bottom: 24,
-              zIndex: 55,
-              background: "var(--kb-accent)",
-              borderColor: "var(--kb-accent)",
-              boxShadow: "0 8px 24px rgba(0,0,0,0.45)",
-            }}
-          />
-        </Tooltip>
-      )}
+      {/* Hidden Swipe-Down Reader Taskbar */}
+      <nav
+        aria-label="Navigasi Cepat Reader"
+        style={{
+          position: "fixed",
+          left: "50%",
+          bottom: 18,
+          transform: showTaskbar ? "translate(-50%, 0)" : "translate(-50%, 140%)",
+          opacity: showTaskbar ? 1 : 0,
+          pointerEvents: showTaskbar ? "auto" : "none",
+          transition: "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease",
+          zIndex: 60,
+          width: "min(440px, calc(100vw - 24px))",
+          padding: "10px 14px",
+          borderRadius: 16,
+          background: "rgba(19, 21, 29, 0.94)",
+          backdropFilter: "blur(12px)",
+          border: "1px solid var(--kb-border)",
+          boxShadow: "0 12px 32px rgba(0, 0, 0, 0.55)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 14,
+        }}
+      >
+        <Button
+          size="large"
+          disabled={!prev_chapter}
+          icon={<LeftOutlined />}
+          onClick={() =>
+            prev_chapter &&
+            navigate(`/read/${work.slug}/chapter/${prev_chapter.chapter_number}`)
+          }
+          style={{ flex: 1, height: 44 }}
+        >
+          Prev
+        </Button>
+
+        <Button
+          size="large"
+          icon={<VerticalAlignBottomOutlined />}
+          onClick={() =>
+            window.scrollTo({
+              top: document.documentElement.scrollHeight,
+              behavior: "smooth",
+            })
+          }
+          style={{ flex: 1, height: 44 }}
+        >
+          Down
+        </Button>
+
+        <Button
+          size="large"
+          icon={<VerticalAlignTopOutlined />}
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          style={{ flex: 1, height: 44 }}
+        >
+          Up
+        </Button>
+
+        <Button
+          type="primary"
+          size="large"
+          disabled={!next_chapter}
+          onClick={() =>
+            next_chapter &&
+            navigate(`/read/${work.slug}/chapter/${next_chapter.chapter_number}`)
+          }
+          style={{
+            flex: 1,
+            height: 44,
+            background: "var(--kb-accent)",
+            borderColor: "var(--kb-accent)",
+          }}
+        >
+          Next <RightOutlined />
+        </Button>
+      </nav>
     </div>
   );
 };
