@@ -307,12 +307,17 @@ a {
   color: #fff;
 }
 
-/* Main Grid + Sidebar */
+/* Main Content Stack (Full-width like Explore) */
 .kb-home-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.kb-popular-grid {
   display: grid;
-  grid-template-columns: 1fr 330px;
-  gap: 28px;
-  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
 }
 
 .kb-works-grid {

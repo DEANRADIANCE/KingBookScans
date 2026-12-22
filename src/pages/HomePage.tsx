@@ -494,7 +494,7 @@ export const HomePage: React.FC = () => {
               </h3>
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div className="kb-popular-grid">
               {(data?.popular_weekly ?? []).map((work, index) => (
                 <Link
                   key={work.id}
