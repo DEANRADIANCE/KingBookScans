@@ -453,16 +453,7 @@ export const ReaderPage: React.FC = () => {
         )}
 
         {/* Bottom Chapter Navigation */}
-        <div
-          style={{
-            maxWidth: 780,
-            margin: "32px auto 0",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: 12,
-          }}
-        >
+        <div className="kb-reader-bottom-nav">
           <Button
             size="large"
             disabled={!prev_chapter}
@@ -505,80 +496,61 @@ export const ReaderPage: React.FC = () => {
       {/* Hidden Swipe-Down Reader Taskbar */}
       <nav
         aria-label="Navigasi Cepat Reader"
+        className="kb-reader-taskbar"
         style={{
-          position: "fixed",
-          left: "50%",
-          bottom: 18,
           transform: showTaskbar ? "translate(-50%, 0)" : "translate(-50%, 140%)",
           opacity: showTaskbar ? 1 : 0,
           pointerEvents: showTaskbar ? "auto" : "none",
-          transition: "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease",
-          zIndex: 60,
-          width: "min(440px, calc(100vw - 24px))",
-          padding: "10px 14px",
-          borderRadius: 16,
-          background: "rgba(19, 21, 29, 0.94)",
-          backdropFilter: "blur(12px)",
-          border: "1px solid var(--kb-border)",
-          boxShadow: "0 12px 32px rgba(0, 0, 0, 0.55)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 14,
         }}
       >
         <Button
-          size="large"
+          className="kb-reader-taskbar-btn"
           disabled={!prev_chapter}
-          icon={<LeftOutlined />}
           onClick={() =>
             prev_chapter &&
             navigate(`/read/${work.slug}/chapter/${prev_chapter.chapter_number}`)
           }
-          style={{ flex: 1, height: 44 }}
         >
-          Prev
+          <LeftOutlined />
+          <span>Prev</span>
         </Button>
 
         <Button
-          size="large"
-          icon={<VerticalAlignBottomOutlined />}
+          className="kb-reader-taskbar-btn"
           onClick={() =>
             window.scrollTo({
               top: document.documentElement.scrollHeight,
               behavior: "smooth",
             })
           }
-          style={{ flex: 1, height: 44 }}
         >
-          Down
+          <VerticalAlignBottomOutlined />
+          <span>Down</span>
         </Button>
 
         <Button
-          size="large"
-          icon={<VerticalAlignTopOutlined />}
+          className="kb-reader-taskbar-btn"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          style={{ flex: 1, height: 44 }}
         >
-          Up
+          <VerticalAlignTopOutlined />
+          <span>Up</span>
         </Button>
 
         <Button
           type="primary"
-          size="large"
+          className="kb-reader-taskbar-btn"
           disabled={!next_chapter}
           onClick={() =>
             next_chapter &&
             navigate(`/read/${work.slug}/chapter/${next_chapter.chapter_number}`)
           }
           style={{
-            flex: 1,
-            height: 44,
             background: "var(--kb-accent)",
             borderColor: "var(--kb-accent)",
           }}
         >
-          Next <RightOutlined />
+          <span>Next</span>
+          <RightOutlined />
         </Button>
       </nav>
     </div>

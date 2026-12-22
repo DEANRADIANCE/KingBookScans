@@ -339,13 +339,7 @@ export const HomePage: React.FC = () => {
                   </Button>
                 </div>
 
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
-                    gap: 12,
-                  }}
-                >
+                <div className="kb-continue-grid">
                   {continueList.slice(0, 4).map((item) => (
                     <Link
                       key={item.slug}
