@@ -400,7 +400,7 @@ a {
 
 .kb-reader-toolbar {
   position: sticky;
-  top: 68px;
+  top: 0;
   z-index: 90;
   background: rgba(15, 17, 25, 0.94);
   backdrop-filter: blur(10px);

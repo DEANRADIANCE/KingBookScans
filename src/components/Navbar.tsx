@@ -28,6 +28,9 @@ export const Navbar: React.FC = () => {
     }
   };
 
+  const isReaderPage = /^\/read\/[^/]+\/chapter\/[^/]+/.test(location.pathname);
+  if (isReaderPage) return null;
+
   const isActive = (path: string) =>
     path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
 
