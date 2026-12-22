@@ -20,13 +20,19 @@
   box-sizing: border-box;
 }
 
+html,
 body {
   background-color: var(--kb-bg);
   color: var(--kb-text);
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   margin: 0;
-  overflow-x: hidden;
+  max-width: 100%;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
 }
 
 a {
@@ -464,6 +470,11 @@ a {
   gap: 10px;
 }
 
+.kb-reader-canvas {
+  padding-top: 24px;
+  padding-bottom: 84px;
+}
+
 @media (max-width: 1024px) {
   .kb-home-layout {
     grid-template-columns: 1fr;
@@ -536,6 +547,12 @@ a {
   .kb-reader-toolbar {
     position: relative;
     top: 0;
+  }
+  .kb-reader-canvas {
+    padding: 16px 0 88px;
+  }
+  .kb-reader-bottom-nav {
+    padding: 0 14px;
   }
   .kb-works-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

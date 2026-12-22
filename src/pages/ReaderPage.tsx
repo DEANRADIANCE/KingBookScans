@@ -326,7 +326,7 @@ export const ReaderPage: React.FC = () => {
       </div>
 
       {/* Reader Canvas */}
-      <div className="kb-container" style={{ paddingTop: 24, paddingBottom: 48 }}>
+      <div className="kb-container kb-reader-canvas">
         {chapter.pdf_url ? (
           <div
             style={{
@@ -353,6 +353,7 @@ export const ReaderPage: React.FC = () => {
           comicMode === "scroll" ? (
             <div
               style={{
+                width: "100%",
                 maxWidth: comicWidth,
                 margin: "0 auto",
                 display: "flex",
@@ -365,18 +366,37 @@ export const ReaderPage: React.FC = () => {
                   key={idx}
                   src={resolveAssetUrl(url)}
                   alt={`Halaman ${idx + 1}`}
-                  style={{ width: "100%", height: "auto", display: "block", borderRadius: 4 }}
+                  style={{
+                    width: "100%",
+                    maxWidth: "100%",
+                    height: "auto",
+                    display: "block",
+                    borderRadius: 4,
+                  }}
                   loading="lazy"
                 />
               ))}
             </div>
           ) : (
-            <div style={{ maxWidth: comicWidth, margin: "0 auto", textAlign: "center" }}>
+            <div
+              style={{
+                width: "100%",
+                maxWidth: comicWidth,
+                margin: "0 auto",
+                textAlign: "center",
+              }}
+            >
               {pages[currentPage] && (
                 <img
                   src={resolveAssetUrl(pages[currentPage])}
                   alt={`Halaman ${currentPage + 1}`}
-                  style={{ width: "100%", height: "auto", borderRadius: 8 }}
+                  style={{
+                    width: "100%",
+                    maxWidth: "100%",
+                    height: "auto",
+                    display: "block",
+                    borderRadius: 8,
+                  }}
                 />
               )}
               <div
